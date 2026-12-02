@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMLUCK - Roblox Adopt Me Coinflips</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f111a',
+                            card: '#181b24',
+                            border: '#2a2f3d',
+                            pink: '#f42586',
+                            blue: '#1882f6',
+                            accent: '#38bdf8'
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #d8dde7; color: #1e293b; }
+        h1, h2, h3, .font-brand { font-family: 'Fredoka', sans-serif; }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #12151f; }
+        ::-webkit-scrollbar-thumb { background: #2a2f3d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f42586; }
+        
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1deg); }
+        }
+        .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(244, 37, 134, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(24, 130, 246, 0.6); }
+        }
+        .pulse-glow { animation: pulseGlow 2.5s infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-pink selection:text-white">
+
+    <!-- TOP NAVBAR -->
+    <header class="bg-[#12151f] border-b border-[#232938] sticky top-0 z-40 px-4 lg:px-8 py-3.5 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-6">
+            <!-- LOGO -->
+            <div class="flex items-center space-x-2.5 cursor-pointer" onclick="switchTab('lobby')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-pink to-brand-blue flex items-center justify-center shadow-lg shadow-brand-pink/20 text-white font-brand text-xl font-bold">
+                    ð¾
+                </div>
+                <div>
+                    <h1 class="text-2xl font-brand font-bold tracking-wider text-white flex items-center gap-1.5">
+                        ADM<span class="text-brand-pink">LUCK</span>
+                        <span class="text-xs px-1.5 py-0.5 rounded bg-brand-pink/20 text-brand-pink font-nunito font-semibold border border-brand-pink/30">.COM</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- NAV TABS -->
+            <nav class="hidden md:flex items-center space-x-1 bg-[#181b24] p-1 rounded-xl border border-[#2a2f3d]">
+                <button onclick="switchTab('lobby')" id="nav-tab-lobby" class="px-4 py-2 rounded-lg font-brand text-sm font-medium transition text-white bg-brand-pink/20 border border-brand-pink/40 shadow-sm">
+                    ð® Coinflips
+                </button>
+                <button onclick="switchTab('directory')" id="nav-tab-directory" class="px-4 py-2 rounded-lg font-brand text-sm font-medium transition text-slate-400 hover:text-white hover:bg-white/5">
+                    ð Elve Values
+                </button>
+                <button onclick="switchTab('fair')" id="nav-tab-fair" class="px-4 py-2 rounded-lg font-brand text-sm font-medium transition text-slate-400 hover:text-white hover:bg-white/5">
+                    ð¡ï¸ Provably Fair
+                </button>
+            </nav>
+        </div>
+
+        <!-- RIGHT CONTROLS -->
+        <div class="flex items-center space-x-3">
+            <!-- SHARK / FROST TOGGLE -->
+            <div class="hidden sm:flex items-center bg-[#181b24] border border-[#2a2f3d] rounded-xl p-1 text-xs font-semibold">
+                <span id="unit-label-shark" onclick="setValUnit('shark')" class="px-2.5 py-1.5 rounded-lg cursor-pointer transition bg-brand-pink text-white font-brand">ð¦ Shark</span>
+                <span id="unit-label-frost" onclick="setValUnit('frost')" class="px-2.5 py-1.5 rounded-lg cursor-pointer transition text-slate-400 hover:text-white font-brand">âï¸ Frost</span>
+            </div>
+
+            <!-- WALLET / DEPOSIT BUTTON -->
+            <button onclick="openWalletModal()" class="flex items-center space-x-2 bg-[#181b24] hover:bg-[#202533] border border-[#2a2f3d] px-3.5 py-2 rounded-xl transition text-white text-sm font-brand shadow-sm">
+                <span class="text-brand-pink">ð</span>
+                <span id="nav-wallet-val">0 Shark</span>
+                <span class="bg-brand-pink/20 text-brand-pink text-xs px-2 py-0.5 rounded-md font-semibold border border-brand-pink/30">+ Deposit</span>
+            </button>
+
+            <!-- AUTH BUTTON OR PROFILE AVATAR -->
+            <div id="auth-container">
+                <button onclick="openAuthModal()" class="bg-gradient-to-r from-brand-pink to-brand-blue hover:opacity-95 text-white font-brand text-sm px-4 py-2 rounded-xl shadow-md transition flex items-center space-x-2">
+                    <span>ð¤ Sign In with Roblox</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LIVE RECENT WINS TICKER -->
+    <div class="bg-[#12151f] border-b border-[#232938] py-2 overflow-hidden flex items-center text-xs text-slate-400">
+        <div class="flex items-center space-x-2 px-4 font-brand text-brand-pink uppercase tracking-widest shrink-0 border-r border-[#232938]">
+            <span class="w-2 h-2 rounded-full bg-brand-pink animate-ping"></span> Recent Wins:
+        </div>
+        <div class="flex space-x-8 overflow-x-auto no-scrollbar whitespace-nowrap px-4" id="ticker-container">
+            <span class="text-slate-300">ð <strong class="text-white">RobloxMaster</strong> won <span class="text-brand-pink">FR Frost Dragon (320)</span> vs <span class="text-slate-400">NoobSlayer</span></span>
+            <span class="text-slate-300">ð¾ <strong class="text-white">QueenBlox</strong> flipped <span class="text-brand-pink">NFR Turtle (96)</span> and doubled!</span>
+            <span class="text-slate-300">ð¥ <strong class="text-white">TradeKing99</strong> won <span class="text-brand-pink">MFR Shadow Dragon (1003)</span>!</span>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto p-4 lg:p-6 gap-6">
+        
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 flex flex-col min-w-0" id="main-content-area">
+            
+            <!-- LOBBY TAB CONTENT -->
+            <div id="tab-content-lobby" class="space-y-6">
+                <!-- TOP BANNER & CREATE BUTTON -->
+                <div class="bg-[#181b24] border border-[#2a2f3d] rounded-2xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl lg:text-3xl font-brand font-bold text-white flex items-center gap-2">
+                            Adopt Me Coinflips <span class="text-brand-pink">#1 PvP</span>
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Create or join live coinflips with real Adopt Me pets. 50/50 odds, instant payouts.</p>
+                    </div>
+                    <button onclick="openCreateModal()" class="w-full md:w-auto bg-gradient-to-r from-brand-pink to-brand-blue hover:opacity-95 text-white font-brand text-base px-6 py-3 rounded-xl shadow-lg shadow-brand-pink/25 transition flex items-center justify-center space-x-2">
+                        <span>â¨ Create Coinflip</span>
+                    </button>
+                </div>
+
+                <!-- LOBBY METRICS & FILTERS -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-[#181b24] border border-[#2a2f3d] rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Lobbies</p>
+                            <h3 class="text-2xl font-brand font-bold text-white mt-1" id="stat-active-flips">4</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-brand-pink/10 border border-brand-pink/30 flex items-center justify-center text-brand-pink text-xl font-bold">ð®</div>
+                    </div>
+                    <div class="bg-[#181b24] border border-[#2a2f3d] rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Value In Play</p>
+                            <h3 class="text-2xl font-brand font-bold text-white mt-1" id="stat-pot-value">1,450 Shark</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-brand-blue/10 border border-brand-blue/30 flex items-center justify-center text-brand-blue text-xl font-bold">ð¦</div>
+                    </div>
+                    <div class="bg-[#181b24] border border-[#2a2f3d] rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Your Backpack</p>
+                            <h3 class="text-2xl font-brand font-bold text-white mt-1" id="stat-backpack-count">0 Pets</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl font-bold">ð</div>
+                    </div>
+                </div>
+
+                <!-- FILTER TABS -->
+                <div class="flex items-center space-x-2 border-b border-[#2a2f3d] pb-3">
+                    <button onclick="setLobbyFilter('all')" id="filter-btn-all" class="px-4 py-2 rounded-xl font-brand text-sm font-semibold transition bg-brand-pink/20 text-brand-pink border border-brand-pink/30">All Flips</button>
+                    <button onclick="setLobbyFilter('high')" id="filter-btn-high" class="px-4 py-2 rounded-xl font-brand text-sm font-semibold transition text-slate-400 hover:text-white bg-[#181b24] border border-[#2a2f3d]">High Tier (100+)</button>
+                    <button onclick="setLobbyFilter('my')" id="filter-btn-my" class="px-4 py-2 rounded-xl font-brand text-sm font-semibold transition text-slate-400 hover:text-white bg-[#181b24] border border-[#2a2f3d]">My Flips</button>
+                </div>
+
+                <!-- LOBBY GRID -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="lobby-grid-container">
+                    <!-- Dynamic lobby cards inserted here -->
+                </div>
+            </div>
+
+            <!-- ELVE VALUES DIRECTORY TAB -->
+            <div id="tab-content-directory" class="hidden space-y-6">
+                <div class="bg-[#181b24] border border-[#2a2f3d] rounded-2xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-brand font-bold text-white">Elvebredd.com Pet Directory</h2>
+                        <p class="text-slate-400 text-sm mt-1">Exact Adopt Me values used across ADMLUCK coinflips.</p>
+                    </div>
+                    <div class="relative w-full md:w-72">
+                        <input type="text" id="directory-search-input" oninput="renderDirectory()" placeholder="Search pets..." class="w-full bg-[#12151f] border border-[#2a2f3d] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-pink">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="directory-grid-container">
+                    <!-- Directory cards inserted here -->
+                </div>
+            </div>
+
+            <!-- PROVABLY FAIR TAB -->
+            <div id="tab-content-fair" class="hidden space-y-6">
+                <div class="bg-[#181b24] border border-[#2a2f3d] rounded-2xl p-6 shadow-xl space-y-4">
+                    <h2 class="text-2xl font-brand font-bold text-white">ð¡ï¸ Provably Fair System</h2>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        ADMLUCK uses a cryptographically secure Provably Fair algorithm based on SHA-256 hashes to guarantee that every coinflip outcome is completely random, predetermined before the flip, and impossible for anyone (including the house or bots) to alter.
+                    </p>
+                    <div class="bg-[#12151f] p-4 rounded-xl border border-[#2a2f3d] space-y-2 font-mono text-xs text-slate-300">
+                        <p class="text-brand-pink font-bold">Sample Coinflip Hash Verification:</p>
+                        <p>Server Seed: <span class="text-white">a8f93bc281e0...</span></p>
+                        <p>Server Hash (SHA-256): <span class="text-white" id="
